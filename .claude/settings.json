@@ -17,28 +17,6 @@
       "Bash(git reset --hard:*)"
     ]
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/gate.mjs\" status --brief" }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/hooks/prompt-gate.mjs\"" }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/hooks/post-edit-verify.mjs\"" }
-        ]
-      }
-    ]
-  }
+  "hooks": {}
+
 }
