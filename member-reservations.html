@@ -101,6 +101,24 @@
       text-transform: uppercase;
       color: #999;
     }
+    .sidebar-sort {
+      padding: 6px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      gap: 4px;
+    }
+    .sidebar-sort button {
+      flex: 1;
+      background: none;
+      border: 1px solid #e8e8e8;
+      font-size: 0.68rem;
+      padding: 3px 0;
+      cursor: pointer;
+      color: #aaa;
+      font-family: inherit;
+      border-radius: 3px;
+    }
+    .sidebar-sort button.active { background: var(--p-dark); color: #fff; border-color: var(--p-dark); }
     .sidebar-search { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; }
     .sidebar-search input {
       width: 100%;
@@ -221,6 +239,13 @@
       border-bottom: 1px solid #f0f0f0;
       text-align: left;
     }
+    .payment-table th.sortable { cursor: pointer; user-select: none; }
+    .payment-table th.sortable:hover { color: #666; }
+    .payment-table th.sort-asc,
+    .payment-table th.sort-desc { color: var(--p-primary); }
+    .p-sort-icon { margin-left: 3px; opacity: 0.5; font-style: normal; }
+    .payment-table th.sort-asc .p-sort-icon,
+    .payment-table th.sort-desc .p-sort-icon { opacity: 1; }
     .payment-table td {
       padding: 7px 8px;
       border-bottom: 1px solid #f8f8f8;
@@ -673,6 +698,11 @@
     <!-- 사이드바 -->
     <div class="member-sidebar">
       <div class="sidebar-header">회원 목록</div>
+      <div class="sidebar-sort">
+        <button id="sSort-name" class="active" onclick="setSidebarSort('name')">이름순</button>
+        <button id="sSort-remain" onclick="setSidebarSort('remain')">잔여순</button>
+        <button id="sSort-created_at" onclick="setSidebarSort('created_at')">등록순</button>
+      </div>
       <div class="sidebar-search">
         <input type="text" id="sidebarSearch" placeholder="이름 검색" oninput="filterSidebar(this.value)">
       </div>
@@ -715,7 +745,11 @@
   let allReservations = [];
   let allPayments     = [];
   let selectedMemberId  = null;
-  let sidebarFilter     = '';
+  let sidebarFilter    = '';
+  let sidebarSortKey   = 'name';
+  let sidebarSortDir   = 'asc';
+  let paymentSortKey   = 'payment_date';
+  let paymentSortDir   = 'desc';
   let calYear, calMonth;
   let selectedDateStr   = null;
 
@@ -763,7 +797,15 @@
   function getMemberPayments(memberId) {
     return allPayments
       .filter(p => p.member_id === memberId)
-      .sort((a, b) => b.payment_date.localeCompare(a.payment_date));
+      .sort((a, b) => {
+        let va = a[paymentSortKey] ?? '';
+        let vb = b[paymentSortKey] ?? '';
+        if (typeof va === 'string') va = va.toLowerCase();
+        if (typeof vb === 'string') vb = vb.toLowerCase();
+        if (va < vb) return paymentSortDir === 'asc' ? -1 : 1;
+        if (va > vb) return paymentSortDir === 'asc' ? 1 : -1;
+        return 0;
+      });
   }
 
   function getTotalPaidSessions(memberId) {
@@ -830,7 +872,15 @@
         </div>
         <table class="payment-table">
           <thead>
-            <tr><th>결제일</th><th>금액</th><th>횟수</th><th>메모</th><th></th></tr>
+            <tr>
+              ${['payment_date','amount','sessions'].map(k => {
+                const labels = { payment_date:'결제일', amount:'금액', sessions:'횟수' };
+                const cls = paymentSortKey === k ? (paymentSortDir === 'asc' ? 'sort-asc' : 'sort-desc') : '';
+                const icon = paymentSortKey === k ? (paymentSortDir === 'asc' ? '▲' : '▼') : '▲';
+                return `<th class="sortable ${cls}" onclick="setPaymentSort('${k}')">${labels[k]}<i class="p-sort-icon">${icon}</i></th>`;
+              }).join('')}
+              <th>메모</th><th></th>
+            </tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
@@ -845,8 +895,49 @@
     sidebarFilter = text.toLowerCase();
     renderSidebar();
   }
+
+  function setSidebarSort(key) {
+    if (sidebarSortKey === key) {
+      sidebarSortDir = sidebarSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sidebarSortKey = key;
+      sidebarSortDir = key === 'remain' ? 'desc' : 'asc';
+    }
+    document.querySelectorAll('.sidebar-sort button').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('sSort-' + key);
+    if (btn) btn.classList.add('active');
+    renderSidebar();
+  }
+
+  function setPaymentSort(key) {
+    if (paymentSortKey === key) {
+      paymentSortDir = paymentSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      paymentSortKey = key;
+      paymentSortDir = 'desc';
+    }
+    if (selectedMemberId) renderPanel(selectedMemberId);
+  }
+
   function renderSidebar() {
     const filtered = allMembers.filter(m => m.name.toLowerCase().includes(sidebarFilter));
+
+    filtered.sort((a, b) => {
+      let va, vb;
+      if (sidebarSortKey === 'remain') {
+        va = getRemainingSessions(a.id);
+        vb = getRemainingSessions(b.id);
+      } else if (sidebarSortKey === 'created_at') {
+        va = a.created_at || '';
+        vb = b.created_at || '';
+      } else {
+        va = a.name.toLowerCase();
+        vb = b.name.toLowerCase();
+      }
+      if (va < vb) return sidebarSortDir === 'asc' ? -1 : 1;
+      if (va > vb) return sidebarSortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
     if (!filtered.length) {
       document.getElementById('memberSidebar').innerHTML = '<div class="empty-sidebar">회원이 없습니다.</div>';
       return;
