@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <title>FAQ 관리 | 채움 클래식 필라테스</title>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="images/chaeum_favicon_512.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --p-primary:   #8b7355;
+      --p-secondary: #c9b99a;
+      --p-light:     #f7f3ee;
+      --p-dark:      #2c2c2c;
+      --p-accent:    #6b5d4f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #f5f5f3;
+      color: var(--p-dark);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .admin-header {
+      background: var(--p-dark);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .brand {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand small {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--p-secondary);
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    .btn-header {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.7);
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-header:hover { border-color: #fff; color: #fff; }
+
+    /* ── Main ── */
+    .main-wrap { max-width: 900px; margin: 0 auto; padding: 28px 16px 60px; }
+
+    /* ── 탭 ── */
+    .tab-nav {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e8e8e8;
+      flex-wrap: wrap;
+    }
+    .tab-nav a {
+      padding: 10px 22px;
+      font-size: 0.84rem;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-nav a.active { color: var(--p-primary); border-bottom-color: var(--p-primary); font-weight: 700; }
+    .tab-nav a:not(.active) { color: #aaa; }
+
+    /* ── Toast ── */
+    .toast-msg {
+      position: fixed;
+      bottom: 30px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--p-dark);
+      color: #fff;
+      padding: 12px 28px;
+      font-size: 0.84rem;
+      z-index: 9999;
+      animation: fadeUp 0.3s ease;
+      white-space: nowrap;
+    }
+    .toast-msg.error { background: #c0392b; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* ── 섹션 타이틀 ── */
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--p-primary);
+      margin-bottom: 12px;
+    }
+
+    /* ── 추가 폼 ── */
+    .add-card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+    .field-label { font-size: 0.68rem; color: #999; letter-spacing: 0.05em; }
+    .add-card input[type="text"] {
+      font-size: 0.82rem;
+      padding: 7px 9px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--p-dark);
+      outline: none;
+      font-family: inherit;
+      width: 100%;
+    }
+    .add-card input[type="text"]:focus { border-color: var(--p-primary); }
+    .add-card textarea {
+      font-size: 0.82rem;
+      padding: 7px 9px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+      color: var(--p-dark);
+      width: 100%;
+    }
+    .add-card textarea:focus { border-color: var(--p-primary); }
+    .btn-add {
+      background: var(--p-primary);
+      color: #fff; border: none;
+      border-radius: 4px;
+      padding: 9px 22px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-add:hover { background: var(--p-accent); }
+
+    /* ── FAQ 아이템 ── */
+    .faq-item {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      margin-bottom: 8px;
+    }
+    .faq-display {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 14px;
+    }
+    .faq-order-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .btn-order {
+      background: none;
+      border: 1px solid #e0e0e0;
+      width: 26px; height: 22px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      color: #aaa;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      padding: 0;
+      line-height: 1;
+    }
+    .btn-order:hover:not(:disabled) { border-color: var(--p-primary); color: var(--p-primary); }
+    .btn-order:disabled { opacity: 0.3; cursor: default; }
+    .faq-meta { flex: 1; min-width: 0; }
+    .faq-question {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--p-dark);
+      margin-bottom: 4px;
+    }
+    .faq-answer {
+      font-size: 0.78rem;
+      color: #777;
+      white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .toggle-active {
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 4px 11px;
+      border-radius: 10px;
+      border: 1px solid;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+      background: none;
+    }
+    .toggle-active.on  { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+    .toggle-active.off { background: #f5f5f5; color: #bbb;    border-color: #ddd; }
+    .card-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .btn-sm {
+      background: none;
+      border: 1px solid #ddd;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      color: #666;
+      border-radius: 3px;
+    }
+    .btn-sm:hover { border-color: var(--p-primary); color: var(--p-primary); }
+    .btn-sm.btn-del { color: #c0392b; }
+    .btn-sm.btn-del:hover { border-color: #c0392b; background: #fef5f5; }
+
+    /* ── 인라인 편집 ── */
+    .edit-card {
+      background: #fff8f2;
+      border-top: 1px solid #f0e8dc;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .edit-card-title {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--p-primary);
+    }
+    .edit-card input[type="text"],
+    .edit-card textarea {
+      font-size: 0.82rem; padding: 6px 9px;
+      border: 1px solid #dadce0; background: #fff;
+      color: var(--p-dark); outline: none; font-family: inherit; border-radius: 4px;
+      width: 100%;
+    }
+    .edit-card input:focus,
+    .edit-card textarea:focus { border-color: var(--p-primary); }
+    .edit-card textarea { resize: vertical; }
+    .edit-actions { display: flex; gap: 8px; }
+    .btn-save {
+      background: var(--p-primary); color: #fff; border: none;
+      border-radius: 4px; padding: 7px 20px; font-size: 0.8rem; cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-save:hover { background: var(--p-accent); }
+    .btn-edit-cancel {
+      background: #fff; color: #888; border: 1px solid #ddd;
+      border-radius: 4px; padding: 7px 14px; font-size: 0.8rem; cursor: pointer;
+      font-family: inherit;
+    }
+
+    .no-faq { font-size: 0.82rem; color: #aaa; padding: 14px 0; }
+
+    @media (max-width: 640px) {
+      .admin-header { padding: 10px 12px; }
+      .brand { font-size: 1.05rem; }
+      .brand small { display: none; }
+      .btn-header { padding: 5px 10px; font-size: 0.72rem; }
+      .main-wrap { padding: 16px 8px 40px; }
+      .tab-nav a { padding: 8px 12px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="admin-header">
+  <a href="admin.html" class="brand" style="display:flex; align-items:center; gap:8px;">
+    <img src="images/CI-chaeum-logo-dark-bg.svg" alt="" style="height:36px; width:auto;">
+    <span>채움 PILATES <small>관리자</small></span>
+  </a>
+  <div style="display:flex; gap:8px;">
+    <a href="index.html" target="_blank" class="btn-header">사이트 보기</a>
+    <button class="btn-header" onclick="logout()">로그아웃</button>
+  </div>
+</header>
+
+<div class="main-wrap">
+
+  <!-- 탭 -->
+  <div class="tab-nav">
+    <a href="admin.html">예약 관리</a>
+    <a href="members.html">회원 관리</a>
+    <a href="member-reservations.html">회원별 예약관리</a>
+    <a href="banners.html">배너 관리</a>
+    <a href="faqs.html" class="active">FAQ 관리</a>
+  </div>
+
+  <!-- FAQ 추가 -->
+  <div class="section-title">FAQ 추가</div>
+  <div class="add-card">
+    <div class="field-group">
+      <span class="field-label">질문</span>
+      <input type="text" id="addQuestion" placeholder="자주 묻는 질문을 입력하세요">
+    </div>
+    <div class="field-group" style="margin-bottom:0;">
+      <span class="field-label">답변</span>
+      <textarea id="addAnswer" placeholder="답변 내용을 입력하세요." style="height:100px;"></textarea>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="btn-add" onclick="addFaq()">추가하기</button>
+    </div>
+  </div>
+
+  <!-- FAQ 목록 -->
+  <div class="section-title">
+    FAQ 목록
+    <span id="faqCount" style="color:#aaa; font-weight:400; letter-spacing:0; text-transform:none; font-size:0.78rem;"></span>
+  </div>
+  <div id="faqList"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
+<script>
+  const escHtml = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  // ── Auth ──────────────────────────────────────────────
+  async function checkAuth() {
+    const { data: { session } } = await _supabase.auth.getSession();
+    if (!session) window.location.href = 'login.html';
+  }
+  async function logout() {
+    await _supabase.auth.signOut();
+    window.location.href = 'login.html';
+  }
+
+  // ── Toast ──────────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = 'toast-msg' + (type === 'error' ? ' error' : '');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  // ── 목록 로딩 ──────────────────────────────────────────
+  let faqs = [];
+
+  async function loadFaqs() {
+    const { data, error } = await _supabase
+      .from('faqs')
+      .select('*')
+      .order('sort_order');
+    if (error) { showToast('FAQ 로딩 실패', 'error'); return; }
+    faqs = data || [];
+    renderList();
+  }
+
+  function renderList() {
+    const countEl = document.getElementById('faqCount');
+    countEl.textContent = faqs.length ? `(${faqs.length}개)` : '';
+
+    const listEl = document.getElementById('faqList');
+    if (!faqs.length) {
+      listEl.innerHTML = '<div class="no-faq">등록된 FAQ가 없습니다. 위 폼으로 추가해보세요.</div>';
+      return;
+    }
+
+    listEl.innerHTML = faqs.map((f, i) => `
+      <div class="faq-item" id="item-${f.id}">
+        <div class="faq-display">
+          <div class="faq-order-col">
+            <button class="btn-order" onclick="moveFaq('${f.id}',-1)" ${i === 0 ? 'disabled' : ''} title="위로">▲</button>
+            <button class="btn-order" onclick="moveFaq('${f.id}', 1)" ${i === faqs.length - 1 ? 'disabled' : ''} title="아래로">▼</button>
+          </div>
+          <div class="faq-meta">
+            <div class="faq-question">${escHtml(f.question)}</div>
+            <div class="faq-answer">${escHtml(f.answer)}</div>
+          </div>
+          <button class="toggle-active ${f.is_active ? 'on' : 'off'}"
+                  onclick="toggleActive('${f.id}', ${f.is_active})">
+            ${f.is_active ? '활성' : '비활성'}
+          </button>
+          <div class="card-actions">
+            <button class="btn-sm" onclick="startEdit('${f.id}')">수정</button>
+            <button class="btn-sm btn-del" onclick="deleteFaq('${f.id}')">삭제</button>
+          </div>
+        </div>
+        <div class="faq-edit" id="edit-${f.id}" style="display:none;"></div>
+      </div>
+    `).join('');
+  }
+
+  // ── 추가 ───────────────────────────────────────────────
+  async function addFaq() {
+    const question = document.getElementById('addQuestion').value.trim();
+    const answer   = document.getElementById('addAnswer').value.trim();
+    if (!question) { showToast('질문을 입력해주세요.', 'error'); return; }
+    if (!answer)   { showToast('답변을 입력해주세요.', 'error'); return; }
+
+    const maxOrder  = faqs.length ? Math.max(...faqs.map(f => f.sort_order)) : 0;
+
+    const { error } = await _supabase.from('faqs').insert({
+      question,
+      answer,
+      sort_order: maxOrder + 1,
+      is_active: true,
+    });
+    if (error) { showToast('추가 실패: ' + error.message, 'error'); return; }
+
+    document.getElementById('addQuestion').value = '';
+    document.getElementById('addAnswer').value   = '';
+    showToast('FAQ가 추가되었습니다.');
+    loadFaqs();
+  }
+
+  // ── 활성/비활성 토글 ───────────────────────────────────
+  async function toggleActive(id, current) {
+    const { error } = await _supabase.from('faqs').update({ is_active: !current }).eq('id', id);
+    if (error) { showToast('수정 실패', 'error'); return; }
+    loadFaqs();
+  }
+
+  // ── 순서 변경 ──────────────────────────────────────────
+  async function moveFaq(id, dir) {
+    const idx   = faqs.findIndex(f => f.id === id);
+    const other = faqs[idx + dir];
+    if (!other) return;
+
+    const a = faqs[idx];
+    await Promise.all([
+      _supabase.from('faqs').update({ sort_order: other.sort_order }).eq('id', a.id),
+      _supabase.from('faqs').update({ sort_order: a.sort_order     }).eq('id', other.id),
+    ]);
+    loadFaqs();
+  }
+
+  // ── 삭제 ───────────────────────────────────────────────
+  async function deleteFaq(id) {
+    if (!confirm('FAQ를 삭제하시겠습니까?')) return;
+    const { error } = await _supabase.from('faqs').delete().eq('id', id);
+    if (error) { showToast('삭제 실패', 'error'); return; }
+    showToast('삭제되었습니다.');
+    loadFaqs();
+  }
+
+  // ── 수정 ───────────────────────────────────────────────
+  function startEdit(id) {
+    const f = faqs.find(x => x.id === id);
+    if (!f) return;
+
+    document.querySelectorAll('.faq-edit').forEach(el => el.style.display = 'none');
+
+    const editEl = document.getElementById(`edit-${id}`);
+    editEl.innerHTML = `
+      <div class="edit-card">
+        <div class="edit-card-title">FAQ 수정</div>
+        <div class="field-group" style="margin-bottom:0;">
+          <span class="field-label">질문</span>
+          <input type="text" id="eQuestion-${id}" value="${escHtml(f.question)}">
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <span class="field-label">답변</span>
+          <textarea id="eAnswer-${id}" style="height:120px;">${escHtml(f.answer)}</textarea>
+        </div>
+        <div class="edit-actions">
+          <button class="btn-save" onclick="saveEdit('${id}')">저장</button>
+          <button class="btn-edit-cancel" onclick="cancelEdit('${id}')">취소</button>
+        </div>
+      </div>
+    `;
+    editEl.style.display = 'block';
+  }
+
+  function cancelEdit(id) {
+    document.getElementById(`edit-${id}`).style.display = 'none';
+  }
+
+  async function saveEdit(id) {
+    const question = document.getElementById(`eQuestion-${id}`).value.trim();
+    const answer   = document.getElementById(`eAnswer-${id}`).value.trim();
+    if (!question) { showToast('질문을 입력해주세요.', 'error'); return; }
+    if (!answer)   { showToast('답변을 입력해주세요.', 'error'); return; }
+
+    const { error } = await _supabase.from('faqs')
+      .update({ question, answer })
+      .eq('id', id);
+    if (error) { showToast('저장 실패: ' + error.message, 'error'); return; }
+    showToast('저장되었습니다.');
+    loadFaqs();
+  }
+
+  // ── 초기화 ─────────────────────────────────────────────
+  checkAuth().then(loadFaqs);
+</script>
+</body>
+</html>

@@ -170,6 +170,37 @@ CREATE POLICY "admin delete banners storage"
   ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'banners');
 
+-- ================================================
+-- FAQ 테이블 (이 블록만 따로 실행하세요 — DROP 없음)
+-- ================================================
+
+CREATE TABLE IF NOT EXISTS faqs (
+  id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  question   text        NOT NULL,
+  answer     text        NOT NULL,
+  sort_order integer     NOT NULL DEFAULT 0,
+  is_active  boolean     NOT NULL DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "public_read_faqs"
+  ON faqs FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "admin_all_faqs"
+  ON faqs FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+GRANT SELECT ON faqs TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON faqs TO authenticated;
+
+-- (선택) 기존 하드코딩 FAQ 초기 데이터 삽입
+-- INSERT INTO faqs (sort_order, question, answer) VALUES
+--   (1, '클래식 필라테스와 일반 필라테스의 차이는 무엇인가요?', '클래식 필라테스는 조셉 필라테스가 창시한 오리지널 순서(시퀀스)와 원칙을 그대로 따릅니다. 정해진 순서대로 운동이 진행되며, 호흡·집중·조절·중심·정밀·흐름의 6가지 원칙을 엄격히 지킵니다.'),
+--   (2, '수술 후 재활이나 허리 통증이 있는데 수업 참여가 가능한가요?', '네, 가능합니다. 단, 수업 시작 전 반드시 담당 강사와 상담을 진행해야 합니다. 물리치료사 자격을 보유한 전문 강사가 의료 기록을 검토한 후 안전한 범위 내에서 맞춤 프로그램을 설계합니다.'),
+--   (3, '수업 횟수와 체험 비용은 어떻게 되나요?', '개인 및 듀엣 레슨은 10회·20회·30회 회원권으로 운영됩니다.\n\n처음 방문하시는 분은 정규 등록 전 체험 레슨을 이용하실 수 있습니다.\n- 1회 체험: 60,000원\n- 3회 체험: 165,000원'),
+--   (4, '허리가 불편하거나 오랜만에 운동하는데, 수업을 시작해도 될까요?', '첫 레슨에서는 평소 어떤 움직임이 불편한지, 어떤 운동을 해오셨는지 먼저 이야기를 나눕니다. 그런 다음 누워서 호흡하거나 다리를 움직이는 기본 동작부터 함께 해보며, 어디에 힘이 들어가는지 살펴봅니다.\n\n채움의 1:1 클래식 필라테스 레슨은 지금 할 수 있는 움직임에서 시작합니다. 익숙한 동작도 호흡과 함께 천천히 반복해보며, 회원님에게 맞는 범위와 속도로 수업을 이어갑니다.\n\n수술 후 회복 중이거나 통증이 계속된다면, 담당의료진에게 운동을 시작해도 되는지 먼저 확인해 주세요.'),
+--   (5, '예약 변경·취소는 어떻게 하나요?', '예약 변경·취소는 수업 24시간 전까지 연락 주세요.\n수업 24시간 이내 취소 및 노쇼 시 1회 차감됩니다.\n변경·취소는 전화(010-2899-5015) 또는 카카오톡 채널로 연락 주세요.');
+
 -- (선택) 기존 하드코딩 배너 초기 데이터 삽입
 -- INSERT INTO banners (sort_order, image_url, alt_text, subtitle, title, body) VALUES
 --   (1, 'images/open_banner2.png',    '채움 필라테스 오픈',   'open!',                     '채움 필라테스\n오픈',          '수업에 대해 궁금한 점은 전화, 문자, 카카오톡 채널\n또는 인스타그램 DM으로 편하게 문의해 주세요.'),
